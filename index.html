@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CS 214 · OOP Final Exam Review</title>
+<style>
+/* ============================================================
+   THEME TOKENS
+   ============================================================ */
+:root{
+  color-scheme: light;
+  --bg-1:#eef2ff; --bg-2:#faf5ff; --bg-3:#fdf2f8;
+  --surface:rgba(255,255,255,0.78);
+  --surface-solid:#ffffff;
+  --surface-2:rgba(255,255,255,0.55);
+  --border:rgba(99,102,241,0.12);
+  --border-strong:rgba(99,102,241,0.24);
+  --text:#1e1b4b; --text-muted:#6b7280;
+  --primary:#6366f1; --primary-2:#8b5cf6;
+  --primary-soft:#eef2ff; --primary-dark:#4f46e5;
+  --green:#10b981; --green-bg:#d1fae5; --green-border:#6ee7b7;
+  --red:#ef4444; --red-bg:#fee2e2; --red-border:#fca5a5;
+  --amber:#f59e0b;
+  --shadow-sm:0 1px 2px rgba(30,27,75,0.06);
+  --shadow:0 6px 24px -10px rgba(30,27,75,0.18);
+  --shadow-lg:0 28px 56px -24px rgba(30,27,75,0.28);
+  --radius:22px; --radius-sm:14px;
+  --ease:cubic-bezier(0.22,1,0.36,1);
+}
+[data-theme="dark"]{
+  color-scheme: dark;
+  --bg-1:#0d0b1a; --bg-2:#141129; --bg-3:#1a1430;
+  --surface:rgba(32,28,58,0.72);
+  --surface-solid:#1c1836;
+  --surface-2:rgba(44,40,78,0.55);
+  --border:rgba(139,148,255,0.12);
+  --border-strong:rgba(139,148,255,0.26);
+  --text:#e8e6ff; --text-muted:#9a96c4;
+  --primary:#818cf8; --primary-2:#a78bfa;
+  --primary-soft:rgba(99,102,241,0.16); --primary-dark:#6366f1;
+  --green:#34d399; --green-bg:rgba(16,185,129,0.15); --green-border:rgba(16,185,129,0.4);
+  --red:#f87171; --red-bg:rgba(239,68,68,0.15); --red-border:rgba(239,68,68,0.42);
+  --amber:#fbbf24;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.3);
+  --shadow:0 6px 24px -10px rgba(0,0,0,0.5);
+  --shadow-lg:0 28px 56px -24px rgba(0,0,0,0.7);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text);
+  min-height:100vh; min-height:100dvh;
+  background:linear-gradient(135deg,var(--bg-1) 0%,var(--bg-2) 50%,var(--bg-3) 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  padding:0 16px 80px;
+  transition:background .5s var(--ease), color .3s var(--ease);
+  overflow-x:hidden;
+}
+body::before,body::after{
+  content:""; position:fixed; z-index:-1; border-radius:50%;
+  filter:blur(90px); opacity:.5; pointer-events:none;
+  transition:opacity .5s var(--ease);
+}
+body::before{
+  width:min(60vw,560px); height:min(60vw,560px);
+  background:radial-gradient(circle,#a5b4fc,transparent 70%);
+  top:-16%; left:-12%; animation:float1 18s ease-in-out infinite;
+}
+body::after{
+  width:min(55vw,520px); height:min(55vw,520px);
+  background:radial-gradient(circle,#f0abfc,transparent 70%);
+  bottom:-18%; right:-12%; animation:float2 22s ease-in-out infinite;
+}
+[data-theme="dark"] body::before{background:radial-gradient(circle,#4f46e5,transparent 70%); opacity:.35;}
+[data-theme="dark"] body::after{background:radial-gradient(circle,#a21caf,transparent 70%); opacity:.3;}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(40px,30px) scale(1.08);}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-30px,-40px) scale(1.06);}}
+
+button,input{font-family:inherit;}
+button{cursor:pointer; border:none; background:none; color:inherit;}
+button:focus-visible,a:focus-visible{outline:3px solid var(--primary); outline-offset:3px; border-radius:8px;}
+
+.app{max-width:880px; margin:0 auto; padding-top:clamp(16px,4vh,40px);}
+
+/* Screens */
+.screen{display:none;}
+.screen.active{display:block; animation:screenIn .45s var(--ease);}
+@keyframes screenIn{from{opacity:0; transform:translateY(14px);}to{opacity:1; transform:none;}}
+
+/* ============================================================
+   SHARED COMPONENTS
+   ============================================================ */
+.panel{
+  background:var(--surface);
+  backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,0.4);
+  padding:clamp(20px,3.5vw,28px);
+  margin-bottom:16px;
+  transition:background .4s var(--ease), border-color .4s var(--ease);
+}
+[data-theme="dark"] .panel{box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,0.04);}
+
+.btn{
+  font-weight:700; font-size:15px; letter-spacing:.01em;
+  padding:13px 24px; border-radius:14px;
+  transition:transform .16s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease), opacity .2s;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;
+  box-shadow:0 10px 24px -10px rgba(99,102,241,0.65), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.btn-primary:hover:not(:disabled){
+  box-shadow:0 16px 32px -12px rgba(99,102,241,0.8), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform:translateY(-2px);
+}
+.btn-primary:disabled{opacity:.4; cursor:not-allowed; box-shadow:none; transform:none;}
+.btn-lg{width:100%; padding:16px; font-size:16px;}
+.btn-ghost{
+  background:var(--surface-2); border:1px solid var(--border);
+  color:var(--text); font-weight:600;
+}
+.btn-ghost:hover{border-color:var(--border-strong); background:var(--primary-soft);}
+
+.icon-btn{
+  width:40px; height:40px; border-radius:12px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--surface-2); border:1px solid var(--border);
+  color:var(--text-muted); font-size:16px;
+  transition:all .18s var(--ease);
+}
+.icon-btn:hover{color:var(--primary); border-color:var(--border-strong); background:var(--primary-soft); transform:translateY(-1px);}
+.icon-btn:active{transform:scale(.94);}
+
+.chip{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12.5px; font-weight:700; letter-spacing:.02em;
+  padding:6px 11px; border-radius:999px;
+  background:var(--surface-2); border:1px solid var(--border);
+  color:var(--text-muted); white-space:nowrap;
+  transition:all .2s var(--ease);
+}
+.chip.primary{background:var(--primary-soft); border-color:var(--border-strong); color:var(--primary-dark);}
+[data-theme="dark"] .chip.primary{color:var(--primary);}
+
+/* ============================================================
+   START SCREEN
+   ============================================================ */
+.hero{text-align:center; padding:clamp(10px,3vh,30px) 8px clamp(20px,4vh,36px);}
+.hero-badge{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--primary-dark); background:var(--primary-soft);
+  border:1px solid var(--border-strong);
+  padding:7px 14px; border-radius:999px; margin-bottom:20px;
+  animation:badgeIn .6s var(--ease) both;
+}
+[data-theme="dark"] .hero-badge{color:var(--primary);}
+@keyframes badgeIn{from{opacity:0; transform:translateY(-8px) scale(.95);}to{opacity:1; transform:none;}}
+.hero h1{
+  font-size:clamp(34px,6.5vw,52px); font-weight:800; line-height:1.05;
+  letter-spacing:-.03em; margin-bottom:14px;
+  background:linear-gradient(135deg,var(--text) 30%,var(--primary) 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  animation:badgeIn .6s .06s var(--ease) both;
+}
+.hero p{
+  color:var(--text-muted); font-size:clamp(14.5px,2vw,16.5px); line-height:1.65;
+  max-width:600px; margin:0 auto;
+  animation:badgeIn .6s .12s var(--ease) both;
+}
+.hero p strong{color:var(--text); font-weight:700;}
+
+.panel-head{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:18px; gap:12px; flex-wrap:wrap;
+}
+.panel-head h2{font-size:16px; font-weight:800; letter-spacing:-.01em;}
+.link-btn{
+  font-size:13px; font-weight:700; color:var(--primary);
+  padding:4px 8px; border-radius:8px; transition:background .15s;
+}
+.link-btn:hover{background:var(--primary-soft);}
+
+.topic-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px;}
+.topic-card{
+  display:flex; align-items:center; gap:12px;
+  padding:13px 14px; border-radius:14px; text-align:left;
+  background:var(--surface-2); border:1.5px solid var(--border);
+  transition:all .2s var(--ease); user-select:none;
+  position:relative; overflow:hidden;
+}
+.topic-card:hover{border-color:var(--border-strong); transform:translateY(-1px);}
+.topic-card.selected{
+  background:var(--primary-soft); border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(99,102,241,0.12);
+}
+.topic-icon{
+  width:38px; height:38px; flex:0 0 38px; border-radius:11px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:19px; background:var(--surface-solid);
+  border:1px solid var(--border); transition:transform .25s var(--ease);
+}
+.topic-card.selected .topic-icon{transform:scale(1.06);}
+.topic-info{flex:1; min-width:0;}
+.topic-name{font-size:13.5px; font-weight:700; line-height:1.25; margin-bottom:2px;}
+.topic-count{font-size:11.5px; color:var(--text-muted); font-weight:600;}
+.topic-check{
+  width:20px; height:20px; flex:0 0 20px; border-radius:7px;
+  border:2px solid var(--border-strong); display:flex; align-items:center; justify-content:center;
+  transition:all .18s var(--ease); color:#fff; font-size:12px;
+}
+.topic-card.selected .topic-check{background:var(--primary); border-color:var(--primary);}
+
+.switch-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 0; font-size:14.5px; font-weight:600; cursor:pointer;
+  border-bottom:1px solid var(--border);
+}
+.switch-row:last-of-type{border-bottom:none;}
+.switch-row .hint{font-size:12.5px; color:var(--text-muted); font-weight:500; margin-top:2px;}
+.switch{
+  position:relative; width:46px; height:27px; flex:0 0 46px;
+  background:var(--border-strong); border-radius:999px; transition:background .25s var(--ease);
+}
+.switch::after{
+  content:""; position:absolute; top:3px; left:3px;
+  width:21px; height:21px; border-radius:50%; background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2); transition:transform .25s var(--ease);
+}
+input[type="checkbox"].hidden-switch{position:absolute; opacity:0; pointer-events:none;}
+input[type="checkbox"].hidden-switch:checked + .switch{background:var(--primary);}
+input[type="checkbox"].hidden-switch:checked + .switch::after{transform:translateX(19px);}
+
+/* ============================================================
+   QUIZ SCREEN
+   ============================================================ */
+.quiz-header{position:sticky; top:0; z-index:30; padding:10px 0 12px; margin:0 -4px 4px;}
+.quiz-header::before{
+  content:""; position:absolute; inset:0 -16px;
+  background:linear-gradient(180deg, var(--bg-1) 30%, transparent);
+  z-index:-1; pointer-events:none;
+}
+[data-theme="dark"] .quiz-header::before{background:linear-gradient(180deg, var(--bg-1) 30%, transparent);}
+.qh-top{display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+.qh-meta{margin-left:auto; display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
+.qh-progress{display:flex; align-items:center; gap:12px;}
+.bar{flex:1; height:8px; background:var(--surface-2); border-radius:999px; overflow:hidden; border:1px solid var(--border);}
+.bar-fill{
+  height:100%; width:0%; border-radius:999px;
+  background:linear-gradient(90deg,var(--primary),var(--primary-2));
+  transition:width .5s var(--ease);
+  box-shadow:0 0 12px rgba(99,102,241,0.5);
+}
+.q-count{font-size:12.5px; font-weight:800; color:var(--text-muted); font-variant-numeric:tabular-nums; white-space:nowrap;}
+
+.dots{
+  display:flex; gap:5px; overflow-x:auto; padding:8px 2px 10px;
+  scrollbar-width:none; -ms-overflow-style:none;
+  margin-bottom:6px;
+}
+.dots::-webkit-scrollbar{display:none;}
+.dot{
+  flex:0 0 7px; width:7px; height:7px; border-radius:50%;
+  background:var(--border-strong); transition:all .25s var(--ease);
+}
+.dot.done{background:var(--green);}
+.dot.wrong{background:var(--red);}
+.dot.current{width:20px; border-radius:4px; background:var(--primary); box-shadow:0 0 8px rgba(99,102,241,0.6);}
+.dot.flagged{background:var(--amber);}
+
+.q-wrap{margin-top:4px;}
+.q-card{
+  background:var(--surface);
+  backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.4);
+  padding:clamp(20px,3.5vw,30px);
+  position:relative; overflow:hidden;
+  transition:background .4s var(--ease);
+}
+[data-theme="dark"] .q-card{box-shadow:var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.04);}
+.q-card.animate-in{animation:qIn .4s var(--ease);}
+@keyframes qIn{from{opacity:0; transform:translateX(24px) scale(.98);}to{opacity:1; transform:none;}}
+
+.q-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:12px;}
+.q-index{font-size:11.5px; font-weight:800; letter-spacing:.08em; color:var(--text-muted); text-transform:uppercase;}
+.flag-btn{
+  width:36px; height:36px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; border:1px solid var(--border); background:var(--surface-2);
+  opacity:.5; transition:all .2s var(--ease);
+}
+.flag-btn:hover{opacity:1; border-color:var(--amber); background:rgba(245,158,11,0.1);}
+.flag-btn.flagged{opacity:1; border-color:var(--amber); background:rgba(245,158,11,0.15); filter:drop-shadow(0 0 6px rgba(245,158,11,0.4));}
+
+.q-text{
+  font-size:clamp(18px,2.6vw,21px); font-weight:700; line-height:1.45;
+  letter-spacing:-.01em; margin-bottom:22px;
+}
+
+.options{display:flex; flex-direction:column; gap:10px; margin-bottom:18px;}
+.option{
+  display:flex; align-items:flex-start; gap:13px; text-align:left; width:100%;
+  background:var(--surface-solid); border:1.5px solid var(--border);
+  border-radius:14px; padding:14px 16px;
+  font-size:15px; color:var(--text); line-height:1.45;
+  transition:all .16s var(--ease);
+  -webkit-tap-highlight-color:transparent; position:relative;
+}
+.option:hover:not(.locked){border-color:var(--border-strong); background:var(--primary-soft); transform:translateY(-1px);}
+.option:active:not(.locked){transform:scale(.99);}
+.option.locked{cursor:default;}
+.option .letter{
+  flex:0 0 28px; height:28px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:13px; background:var(--surface-2);
+  color:var(--text-muted); border:1px solid var(--border);
+  transition:all .2s var(--ease);
+}
+.option .otext{flex:1; padding-top:3px;}
+.option.correct{border-color:var(--green-border); background:var(--green-bg);}
+.option.correct .letter{background:var(--green); border-color:var(--green); color:#fff;}
+.option.correct::after{
+  content:"✓"; position:absolute; right:16px; top:50%; transform:translateY(-50%);
+  color:var(--green); font-weight:900; font-size:18px;
+  animation:popIn .3s var(--ease);
+}
+.option.wrong{border-color:var(--red-border); background:var(--red-bg);}
+.option.wrong .letter{background:var(--red); border-color:var(--red); color:#fff;}
+.option.wrong::after{
+  content:"✕"; position:absolute; right:16px; top:50%; transform:translateY(-50%);
+  color:var(--red); font-weight:900; font-size:17px;
+  animation:popIn .3s var(--ease);
+}
+@keyframes popIn{from{opacity:0; transform:translateY(-50%) scale(.4);}to{opacity:1; transform:translateY(-50%) scale(1);}}
+
+.feedback{
+  border-radius:14px; padding:14px 16px; font-size:14.5px; line-height:1.6;
+  display:none; border:1px solid transparent;
+  animation:fbIn .35s var(--ease);
+}
+@keyframes fbIn{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:none;}}
+.feedback.show{display:block;}
+.feedback.good{background:var(--green-bg); border-color:var(--green-border); color:var(--green);}
+.feedback.bad{background:var(--red-bg); border-color:var(--red-border); color:var(--red);}
+.feedback b{font-weight:800;}
+.feedback .fb-title{display:flex; align-items:center; gap:7px; margin-bottom:5px; font-weight:800; font-size:14px;}
+.feedback .fb-body{color:var(--text); opacity:.9; font-size:14px;}
+
+.q-footer{display:flex; justify-content:flex-end; gap:10px; margin-top:16px;}
+.q-footer .btn{min-width:130px;}
+
+/* ============================================================
+   RESULTS SCREEN
+   ============================================================ */
+.results-hero{text-align:center; padding:clamp(16px,3vh,28px) 8px 20px;}
+.score-ring-wrap{position:relative; width:160px; height:160px; margin:0 auto 20px;}
+.score-ring{width:160px; height:160px; transform:rotate(-90deg);}
+.ring-track{fill:none; stroke:var(--surface-2); stroke-width:12;}
+.ring-fill{
+  fill:none; stroke:url(#ringGrad); stroke-width:12; stroke-linecap:round;
+  transition:stroke-dashoffset 1.2s var(--ease);
+  filter:drop-shadow(0 0 8px rgba(99,102,241,0.5));
+}
+.score-ring-label{
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+}
+.score-ring-label .num{font-size:36px; font-weight:900; letter-spacing:-.03em; line-height:1;}
+.score-ring-label .den{font-size:13px; color:var(--text-muted); font-weight:700; margin-top:4px;}
+.results-hero h1{font-size:clamp(24px,4vw,32px); font-weight:800; letter-spacing:-.02em; margin-bottom:8px;}
+.results-hero p{color:var(--text-muted); font-size:15px; line-height:1.6; max-width:480px; margin:0 auto;}
+
+.stats-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:20px 0 0;}
+.stat{
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:14px; padding:14px 10px; text-align:center;
+}
+.stat .sv{font-size:20px; font-weight:900; letter-spacing:-.02em; color:var(--primary);}
+.stat .sl{font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-top:4px;}
+
+.results-card{
+  background:var(--surface); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow-lg); padding:clamp(20px,3.5vw,28px); margin-bottom:16px;
+}
+.results-card h2{font-size:16px; font-weight:800; margin-bottom:16px; letter-spacing:-.01em;}
+.bd-row{margin-bottom:14px;}
+.bd-row:last-child{margin-bottom:0;}
+.bd-head{display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;}
+.bd-head .bd-name{color:var(--text);}
+.bd-head .bd-val{color:var(--text-muted); font-variant-numeric:tabular-nums;}
+.bd-bar{height:8px; background:var(--surface-2); border-radius:999px; overflow:hidden; border:1px solid var(--border);}
+.bd-fill{height:100%; border-radius:999px; background:linear-gradient(90deg,var(--primary),var(--primary-2)); transition:width 1s var(--ease);}
+
+.filter-tabs{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+.filter-tab{
+  font-size:13px; font-weight:700; padding:8px 14px; border-radius:999px;
+  background:var(--surface-2); border:1px solid var(--border); color:var(--text-muted);
+  transition:all .18s var(--ease);
+}
+.filter-tab.active{background:var(--primary); border-color:var(--primary); color:#fff; box-shadow:0 6px 16px -8px rgba(99,102,241,0.7);}
+.filter-tab:hover:not(.active){border-color:var(--border-strong); color:var(--text);}
+
+.review-list{display:flex; flex-direction:column; gap:12px;}
+.review-item{
+  border:1px solid var(--border); border-radius:16px; padding:16px;
+  background:var(--surface-2); animation:screenIn .35s var(--ease) both;
+}
+.review-item .ri-topic{
+  font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--primary); margin-bottom:8px; display:flex; align-items:center; gap:6px;
+}
+.review-item .ri-q{font-weight:700; font-size:14.5px; line-height:1.5; margin-bottom:10px;}
+.review-item .ri-a{font-size:13.5px; line-height:1.5; margin-bottom:6px; display:flex; gap:8px; align-items:flex-start;}
+.tag{display:inline-block; font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; letter-spacing:.04em; flex:0 0 auto; margin-top:2px;}
+.tag.wrong{background:var(--red-bg); color:var(--red);}
+.tag.correct{background:var(--green-bg); color:var(--green);}
+.review-item .ri-e{font-size:13px; line-height:1.6; color:var(--text-muted); margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);}
+.empty-state{text-align:center; color:var(--text-muted); font-size:14px; padding:24px 0;}
+
+.action-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;}
+.action-row .btn{flex:1; min-width:160px;}
+
+/* ============================================================
+   CONFETTI + TOAST
+   ============================================================ */
+#confetti{position:fixed; inset:0; pointer-events:none; z-index:9999;}
+.toast{
+  position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px);
+  background:var(--text); color:var(--bg-1);
+  padding:12px 20px; border-radius:14px; font-size:13.5px; font-weight:700;
+  box-shadow:var(--shadow-lg); opacity:0; pointer-events:none;
+  transition:all .3s var(--ease); z-index:10000; white-space:nowrap;
+}
+[data-theme="dark"] .toast{background:var(--text); color:#0d0b1a;}
+.toast.show{opacity:1; transform:translate(-50%,0);}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:600px){
+  body{padding:0 12px 70px;}
+  .topic-grid{grid-template-columns:1fr 1fr;}
+  .topic-card{padding:11px; gap:9px;}
+  .topic-icon{width:32px; height:32px; flex-basis:32px; font-size:16px;}
+  .topic-name{font-size:12.5px;}
+  .qh-meta .chip{padding:5px 8px; font-size:11px;}
+  .q-text{font-size:17.5px;}
+  .option{font-size:14px; padding:12px 13px;}
+  .option .letter{flex-basis:26px; height:26px; font-size:12px;}
+  .action-row .btn{flex:1 1 100%;}
+  .stats-row{gap:8px;}
+  .stat{padding:11px 6px;}
+  .stat .sv{font-size:17px;}
+  .stat .sl{font-size:10px;}
+}
+@media (max-width:380px){
+  .topic-grid{grid-template-columns:1fr;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============================================================
+       START SCREEN
+       ============================================================ -->
+  <section id="screen-start" class="screen active">
+    <header class="hero">
+      <div class="hero-badge">
+        <span>●</span> CS 214 · Object-Oriented Programming
+      </div>
+      <h1>Final Exam Review</h1>
+      <p>
+        <strong id="totalCount">0</strong> multiple-choice questions across
+        <strong id="topicCount">10</strong> topics, each with a worked explanation.
+        Pick your topics, then begin.
+      </p>
+    </header>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Choose topics</h2>
+        <button class="link-btn" id="toggleAll">Select all</button>
+      </div>
+      <div class="topic-grid" id="topicGrid"></div>
+    </div>
+
+    <div class="panel">
+      <label class="switch-row" for="shuffleToggle">
+        <div>
+          <div>Shuffle questions</div>
+          <div class="hint">Randomize the order of every session</div>
+        </div>
+        <input type="checkbox" id="shuffleToggle" class="hidden-switch" checked>
+        <span class="switch"></span>
+      </label>
+      <label class="switch-row" for="timerToggle">
+        <div>
+          <div>Show timer</div>
+          <div class="hint">Track your pace like the real exam</div>
+        </div>
+        <input type="checkbox" id="timerToggle" class="hidden-switch" checked>
+        <span class="switch"></span>
+      </label>
+
+      <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-lg" id="startBtn" style="flex:1;">
+          Start Quiz →
+        </button>
+        <button class="btn btn-ghost" id="resumeBtn" style="display:none;">
+          Resume
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       QUIZ SCREEN
+       ============================================================ -->
+  <section id="screen-quiz" class="screen">
+    <header class="quiz-header">
+      <div class="qh-top">
+        <button class="icon-btn" id="quitBtn" aria-label="Back to menu">←</button>
+        <span class="chip primary" id="topicChip">Topic</span>
+        <div class="qh-meta">
+          <span class="chip" id="timerChip" style="display:none;">⏱ <span id="timerVal">0:00</span></span>
+          <span class="chip" id="streakChip">🔥 <span id="streakVal">0</span></span>
+          <span class="chip" id="scoreChip">★ <span id="scoreVal">0</span></span>
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" style="width:34px; height:34px; font-size:14px;">🌙</button>
+        </div>
+      </div>
+      <div class="qh-progress">
+        <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+        <span class="q-count" id="qCounter">1 / 1</span>
+      </div>
+    </header>
+
+    <div class="dots" id="dots"></div>
+
+    <main class="q-wrap">
+      <div class="q-card" id="qCard">
+        <div class="q-top">
+          <span class="q-index" id="qIndex">Question 1</span>
+          <button class="flag-btn" id="flagBtn" aria-label="Flag for review" title="Flag for review">🚩</button>
+        </div>
+        <h2 class="q-text" id="qText"></h2>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </main>
+
+    <footer class="q-footer">
+      <button class="btn btn-primary" id="nextBtn" disabled>Next →</button>
+    </footer>
+  </section>
+
+  <!-- ============================================================
+       RESULTS SCREEN
+       ============================================================ -->
+  <section id="screen-results" class="screen">
+    <div class="results-hero">
+      <div class="score-ring-wrap">
+        <svg class="score-ring" viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="80" cy="80" r="68"/>
+          <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="68"
+                  stroke-dasharray="427.3" stroke-dashoffset="427.3"/>
+        </svg>
+        <div class="score-ring-label">
+          <div class="num" id="scoreNum">0%</div>
+          <div class="den" id="scoreDen">0 / 0</div>
+        </div>
+      </div>
+      <h1 id="resultTitle">Done!</h1>
+      <p id="resultSub"></p>
+      <div class="stats-row">
+        <div class="stat"><div class="sv" id="statCorrect">0</div><div class="sl">Correct</div></div>
+        <div class="stat"><div class="sv" id="statWrong">0</div><div class="sl">Missed</div></div>
+        <div class="stat"><div class="sv" id="statStreak">0</div><div class="sl">Best Streak</div></div>
+      </div>
+    </div>
+
+    <div class="results-card">
+      <h2>By topic</h2>
+      <div id="topicBreakdown"></div>
+    </div>
+
+    <div class="results-card">
+      <h2>Review questions</h2>
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="missed">Missed</button>
+        <button class="filter-tab" data-filter="flagged">Flagged</button>
+      </div>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-ghost" id="retryBtn">↻ Retry All</button>
+      <button class="btn btn-primary" id="practiceBtn">Practice Missed →</button>
+    </div>
+  </section>
+
+</div>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   QUESTION BANK — 145 questions from the CS 214 review guide
+   ===================================================================== */
+const QUESTIONS = [
+/* --- Topic 1: Classes & Constructors (20) --- */
+{t:`Classes & Constructors`, q:`What is a class in Java?`, a:[`A running program`,`A blueprint for creating objects`,`An object already built with new`,`A method that returns an object`], c:1, e:`A class is a blueprint; an object is one product built from that blueprint with new.`},
+{t:`Classes & Constructors`, q:`What is an object?`, a:[`A blueprint written in a .java file`,`A product built from a class using new`,`A keyword that hides fields`,`A static method`], c:1, e:`An object is one product built from a class blueprint with new.`},
+{t:`Classes & Constructors`, q:`What is the default value of an int field that is never assigned?`, a:[`null`,`0`,`1`,`undefined`], c:1, e:`Numeric primitive fields default to 0.`},
+{t:`Classes & Constructors`, q:`What is the default value of a boolean field?`, a:[`true`,`false`,`0`,`null`], c:1, e:`boolean fields default to false.`},
+{t:`Classes & Constructors`, q:`What is the default value of a double field?`, a:[`0`,`0.0`,`null`,`NaN`], c:1, e:`double and float fields default to 0.0.`},
+{t:`Classes & Constructors`, q:`What is the default value of a field whose type is a class (e.g., String, ArrayList)?`, a:[`An empty object`,`0`,`null`,`It must be initialized or the class won't compile`], c:2, e:`Any object-type field defaults to null.`},
+{t:`Classes & Constructors`, q:`What is the default value of a local variable declared inside a method?`, a:[`0`,`null`,`false`,`There is none; the compiler refuses to read an unset local variable`], c:3, e:`Only fields get default values. Local variables must be assigned before use.`},
+{t:`Classes & Constructors`, q:`A constructor's name must be:`, a:[`Any valid identifier`,`Exactly the class name`,`The class name followed by ()`,`The same as the superclass name`], c:1, e:`A constructor's name is exactly the class name.`},
+{t:`Classes & Constructors`, q:`What return type does a constructor have?`, a:[`void`,`int`,`The class type`,`None — not even void`], c:3, e:`A constructor has no return type. Adding void turns it into an ordinary method.`},
+{t:`Classes & Constructors`, q:`What does writing void Student() { ... } inside class Student create?`, a:[`A constructor`,`A compile error`,`An ordinary method that happens to share the class name`,`A static factory method`], c:2, e:`Adding void makes it a method, not a constructor.`},
+{t:`Classes & Constructors`, q:`If you write no constructor at all, what does Java do?`, a:[`Nothing; the class cannot be instantiated`,`Adds an empty no-argument constructor`,`Adds a constructor that takes all fields`,`Throws a runtime exception`], c:1, e:`Java adds a free empty no-arg constructor only when you write none.`},
+{t:`Classes & Constructors`, q:`If you write any constructor yourself, what happens to Java's free no-arg constructor?`, a:[`It stays`,`It disappears`,`It becomes private`,`It becomes abstract`], c:1, e:`Writing any constructor removes the free no-arg one.`},
+{t:`Classes & Constructors`, q:`Inside a constructor, what does this refer to?`, a:[`The superclass object`,`The current object`,`The class itself`,`A static instance`], c:1, e:`this means the current object.`},
+{t:`Classes & Constructors`, q:`In a constructor, a parameter has the same name as a field. Which line correctly assigns the parameter to the field?`, a:[`name = name;`,`this.name = name;`,`field.name = name;`,`super.name = name;`], c:1, e:`Use this.name = name; the plain name means the parameter.`},
+{t:`Classes & Constructors`, q:`this(...) used to chain constructors must appear:`, a:[`Anywhere in the constructor`,`As the first statement`,`As the last statement`,`Only inside a static block`], c:1, e:`this(...) must be the first line of the constructor.`},
+{t:`Classes & Constructors`, q:`What is the main purpose of constructor chaining with this(...)?`, a:[`To call the parent constructor`,`To keep the real initialization work in one place`,`To create a new object`,`To make fields static`], c:1, e:`It centralizes the real work so other constructors just delegate.`},
+{t:`Classes & Constructors`, q:`A class Locker has fields String owner; int number; double deposit; boolean locked; and no assignments. new Locker() then printing all four gives:`, a:[`null 0 0.0 false`,`0 0 0.0 false`,`null null null null`,`Compile error`], c:0, e:`Object fields default to null; int to 0; double to 0.0; boolean to false.`},
+{t:`Classes & Constructors`, q:`Class Projector declares only Projector(String tag). new Projector() produces:`, a:[`A Projector with tag null`,`A Projector with tag ""`,`A compile error: constructor cannot be applied to given types`,`A runtime exception`], c:2, e:`Writing any constructor removes the free no-arg one, so new Projector() cannot compile.`},
+{t:`Classes & Constructors`, q:`In a constructor, model = model; where model is both a field and a parameter. The field ends up:`, a:[`Set to the parameter value`,`Still at its default (null)`,`Set to ""`,`Set to the class name`], c:1, e:`The parameter is copied onto itself; the field keeps its default. Fix with this.model = model;.`},
+{t:`Classes & Constructors`, q:`Pizza has constructors Pizza(){this("M",8);}, Pizza(String s){this(s,6);}, and Pizza(String s,int n){...}. new Pizza(), new Pizza("S"), new Pizza("L",12) produce sizes/slices:`, a:[`M8 S6 L12`,`M0 S0 L12`,`M8 S8 L12`,`Compile error`], c:0, e:`Each call chains to the final constructor: M8, S6, L12.`},
+
+/* --- Topic 2: Encapsulation & Static (24) --- */
+{t:`Encapsulation & Static`, q:`Encapsulation is best described as:`, a:[`Making every field public`,`Making fields private and letting public methods be the only way in`,`Making every method static`,`Using only final fields`], c:1, e:`Private fields plus public methods let each method refuse bad values.`},
+{t:`Encapsulation & Static`, q:`A private field is visible to:`, a:[`All classes`,`Only code inside the same class`,`Only subclasses`,`Only the same package`], c:1, e:`private hides a field from other classes; methods in the same class can still use it.`},
+{t:`Encapsulation & Static`, q:`A protected member is visible to:`, a:[`Only the same class`,`The same package plus subclasses`,`Everyone`,`Only subclasses`], c:1, e:`protected = same package plus subclasses.`},
+{t:`Encapsulation & Static`, q:`A member with no access modifier (package-private) is visible to:`, a:[`Everyone`,`Only the same class`,`Classes in the same package`,`Only subclasses`], c:2, e:`Package-private means classes in the same package.`},
+{t:`Encapsulation & Static`, q:`A public member is visible to:`, a:[`Only the same class`,`Only the same package`,`Everyone`,`Only subclasses`], c:2, e:`public means everyone.`},
+{t:`Encapsulation & Static`, q:`Why are guarded methods such as deposit and withdraw better than a plain setBalance setter?`, a:[`They run faster`,`They can check each request and refuse bad values`,`They are static`,`They avoid constructors`], c:1, e:`Guarded methods validate, so a negative deposit or an overdraft can be refused.`},
+{t:`Encapsulation & Static`, q:`A getter returns the real internal ArrayList. What is the risk?`, a:[`None; lists are immutable`,`Outside code can change the list and skip every check`,`The list becomes static`,`The list cannot be printed`], c:1, e:`Returning the real list lets callers bypass validation; return a copy.`},
+{t:`Encapsulation & Static`, q:`What does new ArrayList<>(list) produce?`, a:[`A reference to the same list`,`A separate copy of the list`,`A static list`,`An unmodifiable view`], c:1, e:`It is a separate list; changes to one do not affect the other.`},
+{t:`Encapsulation & Static`, q:`private final ArrayList<String> members = new ArrayList<>(); — what does final stop?`, a:[`Adding elements to the list`,`The variable from pointing to a different list`,`Reading the list`,`Making the list private`], c:1, e:`final stops reassignment only; the list itself can still change.`},
+{t:`Encapsulation & Static`, q:`A static member belongs to:`, a:[`Each object`,`The class as a whole`,`The superclass`,`The package`], c:1, e:`static means one shared copy belonging to the class.`},
+{t:`Encapsulation & Static`, q:`How many copies of a static field exist?`, a:[`One per object`,`Exactly one, shared`,`One per subclass`,`Zero`], c:1, e:`There is exactly one shared copy.`},
+{t:`Encapsulation & Static`, q:`A static method cannot use:`, a:[`Parameters`,`Local variables`,`Instance fields or this`,`Other static methods`], c:2, e:`A static method has no current object, so no instance fields and no this.`},
+{t:`Encapsulation & Static`, q:`A constant is typically declared as:`, a:[`private int VALUE = 1;`,`public static final double VAT = 0.12;`,`static double vat = 0.12;`,`final void VAT()`], c:1, e:`Constants are static final and written in UPPER_SNAKE_CASE.`},
+{t:`Encapsulation & Static`, q:`In StaticDemo, made is static and perOrder is an instance field, both incremented in the constructor. Three orders are created. What does a.show() return?`, a:[`01 perOrder=1`,`01 perOrder=3`,`03 perOrder=3`,`00 perOrder=0`], c:0, e:`The static counter numbers orders 1,2,3; each object's instance counter starts at 0 and becomes 1.`},
+{t:`Encapsulation & Static`, q:`In StaticDemo, what does c.show() return?`, a:[`01 perOrder=1`,`03 perOrder=1`,`03 perOrder=3`,`00 perOrder=0`], c:1, e:`c is the third order (number 3); its own perOrder is 1.`},
+{t:`Encapsulation & Static`, q:`class Person { String name; static String label(){ return "Name: " + name; } } produces:`, a:[`Name: null`,`A compile error: non-static variable name cannot be referenced from a static context`,`A runtime NullPointerException`,`Name: `], c:1, e:`static methods cannot touch instance fields.`},
+{t:`Encapsulation & Static`, q:`Cup y = x; copies:`, a:[`The whole Cup object`,`The reference (address)`,`The ml value only`,`A deep copy`], c:1, e:`Assignment copies the reference, so x and y point to the same object.`},
+{t:`Encapsulation & Static`, q:`== on two object references asks:`, a:[`Do they hold the same data?`,`Is this the same object?`,`Are they the same class?`,`Are they equal by equals()?`], c:1, e:`== compares identity, never contents.`},
+{t:`Encapsulation & Static`, q:`Cup x = new Cup(); Cup y = x; Cup z = new Cup(); y.ml = 250; z.ml = 250; printing x.ml + " " + (x==y) + " " + (x==z) gives:`, a:[`250 true false`,`0 true false`,`250 false true`,`250 true true`], c:0, e:`x and y share one object, so x.ml is 250 and x==y is true; z is a different object.`},
+{t:`Encapsulation & Static`, q:`String p = "CSPC"; String q = new String("CSPC"); String r = q; printing (p==q) + " " + p.equals(q) + " " + (q==r) + " " + p.equals("cspc") gives:`, a:[`true true true false`,`false true true false`,`false false true false`,`false true false true`], c:1, e:`new String builds a separate object, so p==q is false; equals compares text; q==r is true; equals is case-sensitive.`},
+{t:`Encapsulation & Static`, q:`To compare the text of two strings, use:`, a:[`==`,`equals`,`compare with >`,`instanceof`], c:1, e:`== compares identity; equals compares text.`},
+{t:`Encapsulation & Static`, q:`Without an overridden toString(), println(obj) prints something like:`, a:[`The object's fields`,`null`,`Member@1b6d3586`,`An empty line`], c:2, e:`The default toString prints the class name, @, and a hex code.`},
+{t:`Encapsulation & Static`, q:`To override equals correctly, it must be declared as:`, a:[`public boolean equals(Member other)`,`public boolean equals(Object other)`,`public int equals(Object other)`,`private boolean equals(Object other)`], c:1, e:`A version with a Member parameter is only an overload and will not be called by ArrayList.contains.`},
+{t:`Encapsulation & Static`, q:`ArrayList<Member> list contains new Member("M-01"). Member same = new Member("M-01"); list.contains(same) with a correct equals returns:`, a:[`false`,`true`,`a compile error`,`null`], c:1, e:`contains uses equals, which compares id text, so it finds the match. list.get(0)==same is false because they are different objects.`},
+
+/* --- Topic 3: Class Relationships (12) --- */
+{t:`Class Relationships`, q:`Which relationship is a brief 'uses' relationship, for example a method parameter?`, a:[`Association`,`Dependency`,`Aggregation`,`Composition`], c:1, e:`Dependency is a brief use; UML shows a dashed line with an open arrow.`},
+{t:`Class Relationships`, q:`Which relationship keeps a field that refers to another object, created elsewhere?`, a:[`Dependency`,`Association`,`Composition`,`Realization`], c:1, e:`Association: A knows B and keeps a field; solid line.`},
+{t:`Class Relationships`, q:`Aggregation means:`, a:[`A owns B and creates it`,`A has B as a part, but B is created elsewhere`,`A briefly uses B`,`A inherits from B`], c:1, e:`Aggregation: hollow diamond; the part can outlive the whole.`},
+{t:`Class Relationships`, q:`Composition means:`, a:[`A briefly uses B`,`B is created elsewhere and passed in`,`A owns B, creates it, and B dies with A`,`A inherits from B`], c:2, e:`Composition: filled diamond; the part dies with the whole.`},
+{t:`Class Relationships`, q:`In composition, who usually creates the part object?`, a:[`The caller`,`The whole object itself, usually in its constructor`,`A static factory`,`The superclass`], c:1, e:`The whole creates its part, often in its constructor.`},
+{t:`Class Relationships`, q:`In aggregation, does the part outlive the whole?`, a:[`No, it dies with the whole`,`Yes`,`Only if it is static`,`Only if it is final`], c:1, e:`Aggregation allows the part to be shared and to outlive the whole.`},
+{t:`Class Relationships`, q:`UML: a solid line with a hollow triangle pointing to the parent means:`, a:[`Realization (implements)`,`Inheritance (extends)`,`Composition`,`Dependency`], c:1, e:`Solid line + hollow triangle to parent = inheritance.`},
+{t:`Class Relationships`, q:`UML: a dashed line with a hollow triangle pointing to the interface means:`, a:[`Inheritance`,`Realization (implements)`,`Aggregation`,`Association`], c:1, e:`Dashed line + hollow triangle to interface = realization.`},
+{t:`Class Relationships`, q:`In a UML class box, - marks a member that is:`, a:[`public`,`private`,`protected`,`static`], c:1, e:`- is private, + is public.`},
+{t:`Class Relationships`, q:`In a UML class box, + marks a member that is:`, a:[`private`,`public`,`static`,`abstract`], c:1, e:`+ is public.`},
+{t:`Class Relationships`, q:`In a UML class box, an underlined member is:`, a:[`abstract`,`final`,`static`,`private`], c:2, e:`Underlined means static.`},
+{t:`Class Relationships`, q:`Club keeps a private ArrayList members and getMembers returns new ArrayList<>(members). copy = club.getMembers(); copy.clear(); club.join("Nina"); printing copy and club.getMembers() gives:`, a:[`[] [Lia, Mark, Nina]`,`[Lia, Mark] [Lia, Mark, Nina]`,`[] []`,`[Nina] [Lia, Mark, Nina]`], c:0, e:`getMembers returns a copy, so clearing the copy does not touch the club's list.`},
+
+/* --- Topic 4: Inheritance (12) --- */
+{t:`Inheritance`, q:`Which keyword makes one class inherit from another?`, a:[`implements`,`extends`,`super`,`inherits`], c:1, e:`extends is used for class inheritance.`},
+{t:`Inheritance`, q:`The is-a test is used to decide:`, a:[`Whether a field should be static`,`Whether inheritance is appropriate`,`Whether a method should be final`,`Whether to use an interface`], c:1, e:`If a B is-a A, inheritance may be appropriate.`},
+{t:`Inheritance`, q:`What does super(...) do?`, a:[`Calls a static method`,`Calls the parent's constructor`,`Creates a new parent object`,`Makes a field protected`], c:1, e:`super(...) calls the superclass constructor and must be first.`},
+{t:`Inheritance`, q:`A subclass constructor with no super(...) line:`, a:[`Skips the parent constructor`,`Still calls the parent's no-argument constructor first`,`Causes a compile error`,`Calls Object directly`], c:1, e:`Java inserts a hidden super() call to the no-arg parent constructor.`},
+{t:`Inheritance`, q:`A final method:`, a:[`Cannot be overridden`,`Cannot be called`,`Must be static`,`Must be private`], c:0, e:`final methods cannot be overridden.`},
+{t:`Inheritance`, q:`A final class:`, a:[`Cannot be instantiated`,`Cannot be extended`,`Cannot have methods`,`Must be abstract`], c:1, e:`final classes cannot be subclassed.`},
+{t:`Inheritance`, q:`Why prefer a private field plus a getter over a protected field with direct access?`, a:[`Protected is always safer`,`Private plus getter lets the class validate and change its representation`,`Protected fields are faster`,`There is no difference`], c:1, e:`Encapsulation via private plus getter preserves control; protected exposes the field to subclasses.`},
+{t:`Inheritance`, q:`Are fields polymorphic?`, a:[`Yes, always`,`No; only methods are chosen from the real object`,`Only static fields`,`Only final fields`], c:1, e:`Field access is resolved by the variable's type, not the object's type.`},
+{t:`Inheritance`, q:`Which class is the root of all Java classes?`, a:[`Main`,`Class`,`Object`,`System`], c:2, e:`Every class extends Object directly or indirectly.`},
+{t:`Inheritance`, q:`When a subclass object is constructed, which constructor runs first?`, a:[`The subclass constructor`,`The superclass constructor`,`Both at the same time`,`Object's constructor only`], c:1, e:`The superclass constructor runs first, then the subclass constructor.`},
+{t:`Inheritance`, q:`Can a subclass directly access a private field of its superclass?`, a:[`Yes, always`,`No; it must use a public or protected getter`,`Only if it is final`,`Only if it is static`], c:1, e:`private is hidden even from subclasses.`},
+{t:`Inheritance`, q:`class A { String show(){ return "A"; } } class B extends A { String show(){ return "B"; } } A ref = new B(); ref.show() returns:`, a:[`A`,`B`,`AB`,`Compile error`], c:1, e:`Dynamic binding chooses the method from the real object type (B).`},
+
+/* --- Topic 5: Polymorphism (15) --- */
+{t:`Polymorphism`, q:`Overloading means:`, a:[`Same name, different parameter list`,`Same name, same parameter list, in a subclass`,`Changing a method's return type only`,`Making a method final`], c:0, e:`Overloading: same name, different parameter list, usually in the same class.`},
+{t:`Polymorphism`, q:`Overriding means:`, a:[`Same name, different parameters`,`Same signature in a subclass`,`Calling super(...)`,`Making a method static`], c:1, e:`Overriding: a subclass provides the same signature as a superclass method.`},
+{t:`Polymorphism`, q:`What does @Override do?`, a:[`Makes the method run faster`,`Asks the compiler to check that the method really overrides something`,`Makes the method final`,`Hides the method`], c:1, e:`@Override is a compile-time check; it is optional but recommended.`},
+{t:`Polymorphism`, q:`Dynamic binding means:`, a:[`The method is chosen at compile time from the variable's type`,`The method is chosen at runtime from the real object's type`,`Fields are chosen from the object`,`All methods are static`], c:1, e:`Methods are dispatched at runtime based on the actual object.`},
+{t:`Polymorphism`, q:`The variable's type decides:`, a:[`Which version of an overridden method runs`,`What members you may call`,`The object's fields`,`The object's class`], c:1, e:`You may call only members visible through the variable's type; the object's type decides which version runs.`},
+{t:`Polymorphism`, q:`Upcasting (subclass to superclass) is:`, a:[`Always explicit`,`Automatic and safe`,`A compile error`,`Only for interfaces`], c:1, e:`Upcasting is automatic because an is-a relationship holds.`},
+{t:`Polymorphism`, q:`Downcasting (superclass to subclass) is:`, a:[`Automatic`,`Explicit and may fail at runtime`,`Always safe`,`Only for abstract classes`], c:1, e:`Downcasting needs an explicit cast and can throw ClassCastException.`},
+{t:`Polymorphism`, q:`instanceof is used to:`, a:[`Create objects`,`Check an object's type before casting`,`Compare strings`,`Call a constructor`], c:1, e:`instanceof tests the runtime type; it returns false for null.`},
+{t:`Polymorphism`, q:`Overload resolution happens at:`, a:[`Runtime`,`Compile time`,`Class load time`,`First method call`], c:1, e:`The compiler picks the overload from the static types.`},
+{t:`Polymorphism`, q:`Passing an int to a method that takes a double is called:`, a:[`Narrowing`,`Widening`,`Casting`,`Boxing`], c:1, e:`int to double is a widening conversion and is allowed automatically.`},
+{t:`Polymorphism`, q:`An overriding method may NOT:`, a:[`Have a covariant return type`,`Reduce the visibility of the overridden method`,`Be public`,`Be annotated with @Override`], c:1, e:`You cannot reduce visibility (e.g., public to private) when overriding.`},
+{t:`Polymorphism`, q:`class A { String show(){ return "A"; } } class B extends A { @Override String show(){ return "B"; } } A a = new A(); A b = new B(); printing a.show() + b.show() gives:`, a:[`AA`,`AB`,`BB`,`BA`], c:1, e:`a is an A, b is a B; dynamic binding gives A and B.`},
+{t:`Polymorphism`, q:`Fields are not polymorphic. class A { int x = 1; } class B extends A { int x = 2; } A ref = new B(); ref.x is:`, a:[`1`,`2`,`0`,`Compile error`], c:0, e:`Field access uses the variable's type (A), so ref.x is A's x = 1.`},
+{t:`Polymorphism`, q:`class Calc { int add(int a, int b){ return a+b; } double add(double a, double b){ return a+b; } } This is:`, a:[`Overriding`,`Overloading`,`A compile error`,`Dynamic binding`], c:1, e:`Same name, different parameter types = overloading.`},
+{t:`Polymorphism`, q:`A subclass method with the same name but a different parameter list is:`, a:[`An override`,`A new overload, not an override`,`A compile error`,`A constructor`], c:1, e:`Only the same signature overrides; a different parameter list is an overload.`},
+
+/* --- Topic 6: Abstract Classes (8) --- */
+{t:`Abstract Classes`, q:`An abstract class:`, a:[`Can be instantiated`,`Cannot be instantiated`,`Must have only abstract methods`,`Cannot have fields`], c:1, e:`Abstract classes cannot be instantiated with new.`},
+{t:`Abstract Classes`, q:`An abstract method:`, a:[`Has a body`,`Has no body and ends with a semicolon`,`Must be static`,`Must be private`], c:1, e:`Abstract methods declare a signature with no body.`},
+{t:`Abstract Classes`, q:`Can an abstract class have a constructor?`, a:[`No`,`Yes; subclasses call it with super(...)`,`Only if it is final`,`Only if it has no fields`], c:1, e:`Abstract classes can have constructors, used by subclasses.`},
+{t:`Abstract Classes`, q:`A non-abstract subclass of an abstract class must:`, a:[`Implement all inherited abstract methods`,`Be final`,`Be static`,`Hide the abstract methods`], c:0, e:`Otherwise the subclass must also be declared abstract.`},
+{t:`Abstract Classes`, q:`The 'template' idea in abstract classes means:`, a:[`A superclass defines the overall algorithm and leaves steps abstract`,`Every method is abstract`,`The class is a template file`,`The class cannot be extended`], c:0, e:`The template method pattern fixes the skeleton and lets subclasses fill in steps.`},
+{t:`Abstract Classes`, q:`Can an abstract class have zero abstract methods?`, a:[`No`,`Yes`,`Only if it is final`,`Only if it is an interface`], c:1, e:`A class can be declared abstract even with no abstract methods, to prevent instantiation.`},
+{t:`Abstract Classes`, q:`Can an abstract class have fields?`, a:[`No`,`Yes`,`Only static fields`,`Only final fields`], c:1, e:`Abstract classes can have fields, constructors, and concrete methods.`},
+{t:`Abstract Classes`, q:`abstract class Shape { abstract double area(); } class Circle extends Shape { double area(){ return 3.14*r*r; } } Which statement is legal?`, a:[`Shape s = new Shape();`,`Shape s = new Circle();`,`Circle c = new Shape();`,`Shape.area();`], c:1, e:`You cannot instantiate Shape, but a Circle is-a Shape, so upcasting works.`},
+
+/* --- Topic 7: Interfaces (12) --- */
+{t:`Interfaces`, q:`Which keyword declares an interface?`, a:[`class`,`interface`,`abstract`,`implements`], c:1, e:`interface declares an interface.`},
+{t:`Interfaces`, q:`Methods in an interface are implicitly:`, a:[`private`,`public abstract`,`protected`,`static final`], c:1, e:`Interface methods are implicitly public abstract (unless default/static/private).`},
+{t:`Interfaces`, q:`Fields in an interface are implicitly:`, a:[`private`,`public static final`,`protected`,`instance fields`], c:1, e:`Interface fields are implicitly public static final constants.`},
+{t:`Interfaces`, q:`Which keyword makes a class promise to fulfill an interface?`, a:[`extends`,`implements`,`imports`,`interface`], c:1, e:`implements is used for interfaces.`},
+{t:`Interfaces`, q:`Can a class implement several interfaces?`, a:[`No`,`Yes`,`Only two`,`Only if they are in the same package`], c:1, e:`A class can implement multiple interfaces.`},
+{t:`Interfaces`, q:`Can an interface extend another interface?`, a:[`No`,`Yes`,`Only if it is abstract`,`Only one level`], c:1, e:`An interface can extend one or more interfaces.`},
+{t:`Interfaces`, q:`A default method in an interface:`, a:[`Has no body`,`Provides a body that implementing classes inherit`,`Must be static`,`Is private`], c:1, e:`default methods provide a body so implementers are not forced to override.`},
+{t:`Interfaces`, q:`If two implemented interfaces provide clashing default methods, the class must:`, a:[`Ignore them`,`Override the method to resolve the clash`,`Become abstract`,`Choose one automatically`], c:1, e:`The class must override to resolve the ambiguity.`},
+{t:`Interfaces`, q:`The Comparable interface declares:`, a:[`equals(Object)`,`compareTo(T)`,`toString()`,`clone()`], c:1, e:`Comparable declares compareTo, used for natural ordering.`},
+{t:`Interfaces`, q:`'Programming to the interface' means:`, a:[`Declaring variables with the interface type`,`Only using interfaces, never classes`,`Making every method default`,`Avoiding polymorphism`], c:0, e:`Use the interface type for variables and parameters so any implementation works.`},
+{t:`Interfaces`, q:`Can an interface be instantiated with new?`, a:[`Yes`,`No`,`Only if it has default methods`,`Only if it has no methods`], c:1, e:`Interfaces cannot be instantiated.`},
+{t:`Interfaces`, q:`Can an interface have a constructor?`, a:[`Yes`,`No`,`Only a no-arg one`,`Only a private one`], c:1, e:`Interfaces have no constructors and no instance state.`},
+
+/* --- Topic 8: File Handling (10) --- */
+{t:`File Handling`, q:`new FileWriter("data.txt") opens the file in which mode?`, a:[`Append`,`Overwrite (truncate)`,`Read-only`,`Random access`], c:1, e:`The one-argument constructor overwrites the file.`},
+{t:`File Handling`, q:`How do you open a FileWriter in append mode?`, a:[`new FileWriter("data.txt", true)`,`new FileWriter("data.txt", false)`,`new FileWriter("data.txt").append()`,`new AppendWriter("data.txt")`], c:0, e:`The second boolean argument true means append.`},
+{t:`File Handling`, q:`BufferedWriter is used to:`, a:[`Read lines`,`Wrap a writer and buffer output for efficiency`,`Compress files`,`Create directories`], c:1, e:`BufferedWriter buffers writes to reduce I/O calls.`},
+{t:`File Handling`, q:`BufferedReader.readLine() returns what at end of stream?`, a:[`""`,`null`,`0`,`An exception`], c:1, e:`readLine returns null when there are no more lines.`},
+{t:`File Handling`, q:`Why is calling readLine() twice inside one loop body a bug?`, a:[`It is slower`,`Every other line is skipped/lost`,`It closes the file`,`It causes an exception`], c:1, e:`The second call consumes the next line, so alternating lines are lost.`},
+{t:`File Handling`, q:`What happens if you never close a writer?`, a:[`Nothing`,`Buffered data may never be flushed to the file`,`The file is deleted`,`The JVM crashes`], c:1, e:`Closing flushes buffered data; unclosed writers can leave the file incomplete.`},
+{t:`File Handling`, q:`The File class represents:`, a:[`File contents`,`A path to a file or directory`,`A stream of bytes`,`A writer`], c:1, e:`File represents a path, not the data itself.`},
+{t:`File Handling`, q:`try-with-resources is used to:`, a:[`Catch checked exceptions`,`Automatically close resources like readers and writers`,`Open files in append mode`,`Read binary files`], c:1, e:`try-with-resources closes each declared resource automatically.`},
+{t:`File Handling`, q:`A loop reads with while ((line = br.readLine()) != null) { ... }. How many lines does it process?`, a:[`Every other line`,`All lines exactly once`,`Only the first line`,`Only the last line`], c:1, e:`One readLine per iteration processes each line once.`},
+{t:`File Handling`, q:`Opening an existing file with new FileWriter("log.txt") and writing one line results in:`, a:[`The old contents plus the new line`,`Only the new line; old contents are erased`,`A compile error`,`An append exception`], c:1, e:`Overwrite mode truncates the file first.`},
+
+/* --- Topic 9: Exceptions (12) --- */
+{t:`Exceptions`, q:`What is the root of the exception hierarchy?`, a:[`Exception`,`Throwable`,`RuntimeException`,`Error`], c:1, e:`Throwable is the root; Exception and Error extend it.`},
+{t:`Exceptions`, q:`A checked exception typically extends:`, a:[`RuntimeException`,`Exception but not RuntimeException`,`Error`,`Throwable only`], c:1, e:`Checked exceptions extend Exception but not RuntimeException.`},
+{t:`Exceptions`, q:`An unchecked exception typically extends:`, a:[`Exception`,`RuntimeException`,`Error`,`Throwable`], c:1, e:`RuntimeException and its subclasses are unchecked.`},
+{t:`Exceptions`, q:`Which block contains code that might throw an exception?`, a:[`catch`,`try`,`finally`,`throw`], c:1, e:`try wraps the risky code.`},
+{t:`Exceptions`, q:`Which block always runs, even after a return?`, a:[`try`,`catch`,`finally`,`throw`], c:2, e:`finally runs even when the try block returns.`},
+{t:`Exceptions`, q:`In a try with multiple catch blocks, the order must be:`, a:[`Most general first`,`Most specific first`,`Alphabetical`,`Any order`], c:1, e:`A general catch before a specific one makes the specific one unreachable (compile error).`},
+{t:`Exceptions`, q:`throw is used to:`, a:[`Declare that a method may throw`,`Actually raise an exception`,`Catch an exception`,`Close a resource`], c:1, e:`throw raises an exception; throws declares it in a method signature.`},
+{t:`Exceptions`, q:`throws in a method signature:`, a:[`Raises an exception`,`Declares the checked exceptions the method may propagate`,`Catches an exception`,`Is optional for all exceptions`], c:1, e:`throws documents checked exceptions the caller must handle.`},
+{t:`Exceptions`, q:`A custom checked exception is usually created by:`, a:[`extending RuntimeException`,`extending Exception`,`implementing Throwable`,`extending Error`], c:1, e:`Extend Exception for checked, RuntimeException for unchecked.`},
+{t:`Exceptions`, q:`try-with-resources closes the declared resource:`, a:[`Only on success`,`Automatically whether or not an exception occurs`,`Only if you call close()`,`Never`], c:1, e:`It closes automatically on normal exit and on exceptions.`},
+{t:`Exceptions`, q:`try { return 1; } finally { System.out.print("F"); } — what is printed?`, a:[`Nothing`,`F`,`1`,`A compile error`], c:1, e:`finally runs even after return, so F is printed.`},
+{t:`Exceptions`, q:`catch (Exception e) placed before catch (IOException e) causes:`, a:[`A runtime error`,`A compile error: IOException is unreachable`,`Both catch blocks to run`,`Nothing unusual`], c:1, e:`The more specific catch becomes unreachable, which is a compile error.`},
+
+/* --- Topic 10: Swing GUI (10) --- */
+{t:`Swing GUI`, q:`Which class represents a top-level window in Swing?`, a:[`JPanel`,`JFrame`,`JButton`,`JOptionPane`], c:1, e:`JFrame is a top-level window.`},
+{t:`Swing GUI`, q:`Which component is a clickable button?`, a:[`JLabel`,`JButton`,`JTextField`,`JPanel`], c:1, e:`JButton is a clickable button.`},
+{t:`Swing GUI`, q:`To react to a button click, you typically add a(n):`, a:[`MouseMotionListener`,`ActionListener`,`KeyListener`,`WindowListener`], c:1, e:`ActionListener handles button clicks via actionPerformed.`},
+{t:`Swing GUI`, q:`Which method must an ActionListener implement?`, a:[`mouseClicked`,`actionPerformed`,`keyPressed`,`run`], c:1, e:`actionPerformed(ActionEvent e) is the single method of ActionListener.`},
+{t:`Swing GUI`, q:`A layout manager is responsible for:`, a:[`Drawing colors`,`Arranging components inside a container`,`Handling exceptions`,`Reading files`], c:1, e:`Layout managers position and size components.`},
+{t:`Swing GUI`, q:`JOptionPane is used for:`, a:[`File I/O`,`Simple dialog boxes such as messages and input`,`Drawing graphics`,`Database access`], c:1, e:`JOptionPane shows standard dialogs.`},
+{t:`Swing GUI`, q:`JPanel is:`, a:[`A top-level window`,`A container used to group components`,`A button`,`A layout manager`], c:1, e:`JPanel is a general-purpose container.`},
+{t:`Swing GUI`, q:`To make a JFrame appear, you call:`, a:[`setEnabled(true)`,`setVisible(true)`,`show()`,`paint()`], c:1, e:`setVisible(true) makes the frame appear.`},
+{t:`Swing GUI`, q:`Why separate GUI code from business logic (layered design)?`, a:[`It makes the program slower`,`It keeps logic testable and independent of the GUI`,`It is required by Swing`,`It removes the need for listeners`], c:1, e:`Layering keeps logic reusable and testable.`},
+{t:`Swing GUI`, q:`An event in Swing is:`, a:[`A file`,`A user action such as a click`,`A layout manager`,`A type of exception`], c:1, e:`Events represent user actions or system occurrences.`},
+
+/* --- Topic 11: Traps & Quick Facts (10) --- */
+{t:`Traps & Quick Facts`, q:`name = name; inside a constructor where both field and parameter are name causes:`, a:[`The field to be set`,`Shadowing: the field stays null`,`A compile error`,`The parameter to become null`], c:1, e:`The parameter is copied onto itself; use this.name = name;.`},
+{t:`Traps & Quick Facts`, q:`b = a; on two object variables copies:`, a:[`The object`,`The reference, so changes through b are seen through a`,`Only primitive fields`,`Nothing`], c:1, e:`Aliasing: both names point to the same object.`},
+{t:`Traps & Quick Facts`, q:`An instance counter that is not static:`, a:[`Is shared by all objects`,`Starts at 0 in every object`,`Cannot be incremented`,`Must be final`], c:1, e:`Each object gets its own copy starting at 0.`},
+{t:`Traps & Quick Facts`, q:`A subclass constructor with no super(...) line:`, a:[`Skips the parent constructor`,`Still calls the parent's no-arg constructor`,`Calls this() instead`,`Fails to compile`], c:1, e:`A hidden super() call is inserted.`},
+{t:`Traps & Quick Facts`, q:`A subclass method with a different parameter list is:`, a:[`An override`,`A new overload`,`A compile error`,`A constructor`], c:1, e:`Overriding requires the same signature.`},
+{t:`Traps & Quick Facts`, q:`Are fields polymorphic?`, a:[`Yes`,`No; only methods are`,`Only static fields`,`Only final fields`], c:1, e:`Field access is resolved by the variable's type.`},
+{t:`Traps & Quick Facts`, q:`The variable's type decides:`, a:[`Which overridden method runs`,`What you may call`,`The object's identity`,`The object's fields`], c:1, e:`The variable type controls the API; the object type controls dispatch.`},
+{t:`Traps & Quick Facts`, q:`Two readLine() calls in one loop body cause:`, a:[`Nothing`,`Every other line to be lost`,`A compile error`,`The file to be overwritten`], c:1, e:`Each call consumes a line, so alternating lines are skipped.`},
+{t:`Traps & Quick Facts`, q:`An unclosed writer with overwrite mode can leave the file:`, a:[`Fully correct`,`Empty or holding only the last entry`,`Read-only`,`Encrypted`], c:1, e:`Buffered data may not be flushed without close().`},
+{t:`Traps & Quick Facts`, q:`finally runs:`, a:[`Only on success`,`Even after return`,`Only if an exception is thrown`,`Only if there is no catch`], c:1, e:`finally always runs (except System.exit).`}
+];
+
+/* =====================================================================
+   TOPIC ICONS
+   ===================================================================== */
+const TOPIC_ICONS = {
+  'Classes & Constructors':'📦',
+  'Encapsulation & Static':'🔒',
+  'Class Relationships':'🔗',
+  'Inheritance':'🧬',
+  'Polymorphism':'🎭',
+  'Abstract Classes':'🎨',
+  'Interfaces':'🔌',
+  'File Handling':'📁',
+  'Exceptions':'⚠️',
+  'Swing GUI':'🖥️',
+  'Traps & Quick Facts':'🪤'
+};
+
+/* =====================================================================
+   APP STATE
+   ===================================================================== */
+const S = {
+  order: [],           // array of indices into QUESTIONS
+  pos: 0,
+  answers: {},         // { qi: chosenIndex }
+  flags: new Set(),    // flagged qi
+  selectedTopics: new Set(),
+  shuffle: true,
+  showTimer: true,
+  startTime: 0,
+  timerId: null,
+  streak: 0,
+  bestStreak: 0,
+  answered: false,
+  finished: false,
+  filter: 'all',
+  sessionTopics: []
+};
+
+const $ = id => document.getElementById(id);
+const LETTERS = ['A','B','C','D'];
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =====================================================================
+   THEME
+   ===================================================================== */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('cs214-theme', theme); } catch(e){}
+  const btn = $('themeBtn');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+(function initTheme(){
+  let saved = 'light';
+  try { saved = localStorage.getItem('cs214-theme') || 'light'; } catch(e){}
+  applyTheme(saved);
+})();
+
+/* =====================================================================
+   TOAST
+   ===================================================================== */
+let toastTimer = null;
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+/* =====================================================================
+   START SCREEN
+   ===================================================================== */
+const ALL_TOPICS = [...new Set(QUESTIONS.map(q => q.t))];
+
+function buildStartScreen(){
+  $('totalCount').textContent = QUESTIONS.length;
+  $('topicCount').textContent = ALL_TOPICS.length;
+
+  const grid = $('topicGrid');
+  grid.innerHTML = '';
+
+  ALL_TOPICS.forEach(t => {
+    const count = QUESTIONS.filter(q => q.t === t).length;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'topic-card selected';
+    card.dataset.topic = t;
+    card.innerHTML =
+      '<div class="topic-icon">' + (TOPIC_ICONS[t] || '📘') + '</div>' +
+      '<div class="topic-info">' +
+        '<div class="topic-name">' + esc(t) + '</div>' +
+        '<div class="topic-count">' + count + ' questions</div>' +
+      '</div>' +
+      '<div class="topic-check">✓</div>';
+
+    if (S.selectedTopics.size === 0 || S.selectedTopics.has(t)) {
+      card.classList.add('selected');
+      S.selectedTopics.add(t);
+    }
+
+    card.addEventListener('click', () => {
+      if (card.classList.contains('selected')){
+        card.classList.remove('selected');
+        S.selectedTopics.delete(t);
+      } else {
+        card.classList.add('selected');
+        S.selectedTopics.add(t);
+      }
+      updateStartButton();
+    });
+
+    grid.appendChild(card);
+  });
+
+  updateStartButton();
+}
+
+function updateStartButton(){
+  const n = QUESTIONS.filter(q => S.selectedTopics.has(q.t)).length;
+  const btn = $('startBtn');
+  btn.disabled = n === 0;
+  btn.textContent = n === 0 ? 'Select at least one topic' : 'Start Quiz · ' + n + ' Q →';
+}
+
+$('toggleAll').addEventListener('click', () => {
+  const allSelected = [...document.querySelectorAll('.topic-card')].every(c => c.classList.contains('selected'));
+  document.querySelectorAll('.topic-card').forEach(c => {
+    const t = c.dataset.topic;
+    if (allSelected){
+      c.classList.remove('selected');
+      S.selectedTopics.delete(t);
+    } else {
+      c.classList.add('selected');
+      S.selectedTopics.add(t);
+    }
+  });
+  $('toggleAll').textContent = allSelected ? 'Select all' : 'Deselect all';
+  updateStartButton();
+});
+
+$('shuffleToggle').addEventListener('change', e => { S.shuffle = e.target.checked; });
+$('timerToggle').addEventListener('change', e => {
+  S.showTimer = e.target.checked;
+  $('timerChip').style.display = S.showTimer ? 'inline-flex' : 'none';
+});
+
+/* =====================================================================
+   QUIZ SESSION
+   ===================================================================== */
+function startSession(topics, shuffle){
+  S.order = QUESTIONS.map((q, i) => i).filter(i => topics.includes(QUESTIONS[i].t));
+  if (shuffle){
+    for (let i = S.order.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [S.order[i], S.order[j]] = [S.order[j], S.order[i]];
+    }
+  }
+  S.pos = 0;
+  S.answers = {};
+  S.flags = new Set();
+  S.streak = 0;
+  S.bestStreak = 0;
+  S.answered = false;
+  S.finished = false;
+  S.filter = 'all';
+  S.sessionTopics = [...topics];
+  S.startTime = Date.now();
+  S.timerId = setInterval(tickTimer, 1000);
+
+  $('timerChip').style.display = S.showTimer ? 'inline-flex' : 'none';
+  $('timerVal').textContent = '0:00';
+
+  saveSession();
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function tickTimer(){
+  const sec = Math.floor((Date.now() - S.startTime) / 1000);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  $('timerVal').textContent = m + ':' + String(s).padStart(2, '0');
+}
+
+function currentQuestion(){
+  return QUESTIONS[S.order[S.pos]];
+}
+
+function renderQuestion(){
+  const q = currentQuestion();
+  const qi = S.order[S.pos];
+
+  S.answered = false;
+
+  /* header */
+  $('topicChip').textContent = (TOPIC_ICONS[q.t] || '📘') + ' ' + q.t;
+  $('qCounter').textContent = (S.pos + 1) + ' / ' + S.order.length;
+  $('qIndex').textContent = 'Question ' + (S.pos + 1);
+  $('barFill').style.width = (S.pos / S.order.length * 100) + '%';
+  $('scoreVal').textContent = Object.keys(S.answers).filter(k => S.answers[k] === QUESTIONS[k].c).length;
+  $('streakVal').textContent = S.streak;
+
+  /* flag button */
+  const flagBtn = $('flagBtn');
+  flagBtn.classList.toggle('flagged', S.flags.has(qi));
+  flagBtn.textContent = '🚩';
+
+  /* question text */
+  $('qText').textContent = q.q;
+
+  /* options */
+  const opts = $('options');
+  opts.innerHTML = '';
+  q.a.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option';
+    btn.dataset.index = i;
+    btn.innerHTML = '<span class="letter">' + LETTERS[i] + '</span><span class="otext">' + esc(text) + '</span>';
+    btn.addEventListener('click', () => selectAnswer(i));
+    opts.appendChild(btn);
+  });
+
+  /* feedback */
+  const fb = $('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  /* next */
+  const nb = $('nextBtn');
+  nb.disabled = true;
+  nb.textContent = (S.pos === S.order.length - 1) ? 'See Results' : 'Next →';
+
+  /* animate */
+  const card = $('qCard');
+  card.classList.remove('animate-in');
+  void card.offsetWidth;
+  card.classList.add('animate-in');
+
+  renderDots();
+}
+
+function renderDots(){
+  const wrap = $('dots');
+  wrap.innerHTML = '';
+  S.order.forEach((qi, idx) => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    if (idx === S.pos) dot.classList.add('current');
+    else if (qi in S.answers){
+      dot.classList.add(S.answers[qi] === QUESTIONS[qi].c ? 'done' : 'wrong');
+    }
+    if (S.flags.has(qi)) dot.classList.add('flagged');
+    wrap.appendChild(dot);
+  });
+  const current = wrap.children[S.pos];
+  if (current){
+    const wrapRect = wrap.getBoundingClientRect();
+    const dotRect = current.getBoundingClientRect();
+    if (dotRect.left < wrapRect.left || dotRect.right > wrapRect.right){
+      current.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    }
+  }
+}
+
+function selectAnswer(idx){
+  if (S.answered || S.finished) return;
+  S.answered = true;
+
+  const qi = S.order[S.pos];
+  const q = currentQuestion();
+
+  S.answers[qi] = idx;
+
+  const all = [...document.querySelectorAll('#options .option')];
+  all.forEach(b => b.classList.add('locked'));
+
+  const correct = idx === q.c;
+
+  if (correct){
+    all[idx].classList.add('correct');
+    S.streak++;
+    if (S.streak > S.bestStreak) S.bestStreak = S.streak;
+  } else {
+    all[idx].classList.add('wrong');
+    all[q.c].classList.add('correct');
+    S.streak = 0;
+  }
+
+  const fb = $('feedback');
+  fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+  fb.innerHTML =
+    '<div class="fb-title">' +
+      (correct ? '✓ Correct!' : '✗ Not quite') +
+    '</div>' +
+    '<div class="fb-body">' + esc(q.e) + '</div>';
+
+  $('scoreVal').textContent = Object.keys(S.answers).filter(k => S.answers[k] === QUESTIONS[k].c).length;
+  $('streakVal').textContent = S.streak;
+  $('nextBtn').disabled = false;
+
+  renderDots();
+  saveSession();
+
+  if (correct && S.streak > 0 && S.streak % 5 === 0){
+    toast('🔥 ' + S.streak + ' in a row!');
+  }
+
+  setTimeout(() => $('nextBtn').focus(), 100);
+}
+
+function nextQuestion(){
+  if (!S.answered) return;
+  if (S.pos >= S.order.length - 1){
+    finishSession();
+    return;
+  }
+  S.pos++;
+  renderQuestion();
+  saveSession();
+}
+
+function finishSession(){
+  S.finished = true;
+  clearInterval(S.timerId);
+  clearSession();
+  renderResults();
+  showScreen('screen-results');
+
+  const total = S.order.length;
+  const correct = Object.keys(S.answers).filter(k => S.answers[k] === QUESTIONS[k].c).length;
+  const pct = Math.round(correct / total * 100);
+  if (pct >= 80) setTimeout(fireConfetti, 400);
+}
+
+/* =====================================================================
+   RESULTS
+   ===================================================================== */
+function renderResults(){
+  const total = S.order.length;
+  const correct = Object.keys(S.answers).filter(k => S.answers[k] === QUESTIONS[k].c).length;
+  const wrong = total - correct;
+  const pct = Math.round(correct / total * 100);
+
+  /* ring */
+  const circumference = 2 * Math.PI * 68;
+  const ring = $('ringFill');
+  ring.style.strokeDashoffset = circumference;
+  void ring.getBoundingClientRect();
+  requestAnimationFrame(() => {
+    ring.style.strokeDashoffset = circumference * (1 - pct / 100);
+  });
+
+  animateNumber($('scoreNum'), 0, pct, 1200, v => v + '%');
+  $('scoreDen').textContent = correct + ' / ' + total;
+
+  /* title */
+  let title, sub;
+  if (pct === 100){ title = 'Perfect score! 🎉'; sub = 'Flawless. You are ready for this final.'; }
+  else if (pct >= 85){ title = 'Excellent work!'; sub = 'You are in strong shape for the final exam.'; }
+  else if (pct >= 70){ title = 'Good progress!'; sub = 'Review the missed items below to lock in the rest.'; }
+  else if (pct >= 50){ title = 'Keep reviewing!'; sub = 'Focus on the explanations for missed questions.'; }
+  else { title = 'Time to hit the guide.'; sub = 'Reread the tricky topics and retry the quiz.'; }
+
+  $('resultTitle').textContent = title;
+  $('resultSub').textContent = sub;
+
+  $('statCorrect').textContent = correct;
+  $('statWrong').textContent = wrong;
+  $('statStreak').textContent = S.bestStreak;
+
+  /* topic breakdown */
+  const map = {};
+  S.order.forEach(qi => {
+    const t = QUESTIONS[qi].t;
+    if (!map[t]) map[t] = { correct: 0, total: 0 };
+    map[t].total++;
+    if (S.answers[qi] === QUESTIONS[qi].c) map[t].correct++;
+  });
+
+  const bd = $('topicBreakdown');
+  bd.innerHTML = '';
+  Object.keys(map).forEach(t => {
+    const s = map[t];
+    const p = Math.round(s.correct / s.total * 100);
+    const row = document.createElement('div');
+    row.className = 'bd-row';
+    row.innerHTML =
+      '<div class="bd-head"><span class="bd-name">' + (TOPIC_ICONS[t] || '') + ' ' + esc(t) + '</span><span class="bd-val">' + s.correct + '/' + s.total + '</span></div>' +
+      '<div class="bd-bar"><div class="bd-fill" style="width:0%"></div></div>';
+    bd.appendChild(row);
+    requestAnimationFrame(() => {
+      row.querySelector('.bd-fill').style.width = p + '%';
+    });
+  });
+
+  S.filter = 'all';
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
+  renderReviewList();
+
+  /* practice button */
+  const practiceBtn = $('practiceBtn');
+  practiceBtn.disabled = wrong === 0;
+  practiceBtn.textContent = wrong === 0 ? 'Nothing to practice ✓' : 'Practice ' + wrong + ' Missed →';
+}
+
+function renderReviewList(){
+  const list = $('reviewList');
+  list.innerHTML = '';
+
+  let items = S.order.slice();
+  if (S.filter === 'missed'){
+    items = items.filter(qi => S.answers[qi] !== QUESTIONS[qi].c);
+  } else if (S.filter === 'flagged'){
+    items = items.filter(qi => S.flags.has(qi));
+  }
+
+  if (items.length === 0){
+    const msg = S.filter === 'missed'
+      ? 'No missed questions. Perfect!'
+      : S.filter === 'flagged'
+        ? 'No flagged questions.'
+        : 'No questions to show.';
+    list.innerHTML = '<div class="empty-state">' + msg + '</div>';
+    return;
+  }
+
+  items.forEach((qi, idx) => {
+    const q = QUESTIONS[qi];
+    const chosen = S.answers[qi];
+    const isCorrect = chosen === q.c;
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.style.animationDelay = Math.min(idx * 30, 300) + 'ms';
+
+    let answerBlock = '';
+    if (chosen === undefined){
+      answerBlock = '<div class="ri-a"><span class="tag wrong">Unanswered</span><span>—</span></div>';
+    } else if (isCorrect){
+      answerBlock =
+        '<div class="ri-a"><span class="tag correct">Correct</span><span><b>' + LETTERS[chosen] + '.</b> ' + esc(q.a[chosen]) + '</span></div>';
+    } else {
+      answerBlock =
+        '<div class="ri-a"><span class="tag wrong">You chose</span><span><b>' + LETTERS[chosen] + '.</b> ' + esc(q.a[chosen]) + '</span></div>' +
+        '<div class="ri-a"><span class="tag correct">Correct</span><span><b>' + LETTERS[q.c] + '.</b> ' + esc(q.a[q.c]) + '</span></div>';
+    }
+
+    const flagMark = S.flags.has(qi) ? ' 🚩' : '';
+
+    item.innerHTML =
+      '<div class="ri-topic">' + (TOPIC_ICONS[q.t] || '📘') + ' ' + esc(q.t) + flagMark + '</div>' +
+      '<div class="ri-q">' + esc(q.q) + '</div>' +
+      answerBlock +
+      '<div class="ri-e">' + esc(q.e) + '</div>';
+
+    list.appendChild(item);
+  });
+}
+
+function animateNumber(el, from, to, duration, fmt){
+  const start = performance.now();
+  function frame(now){
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * eased));
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   CONFETTI
+   ===================================================================== */
+function fireConfetti(){
+  const canvas = $('confetti');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  ctx.scale(dpr, dpr);
+
+  const colors = ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#f472b6'];
+  const particles = [];
+  for (let i = 0; i < 140; i++){
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: -20 - Math.random() * window.innerHeight * 0.4,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 2 + Math.random() * 5,
+      size: 5 + Math.random() * 7,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.25,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle'
+    });
+  }
+
+  let frames = 0;
+  function loop(){
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.vx *= 0.995;
+      p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'rect'){
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+    frames++;
+    if (frames < 240) requestAnimationFrame(loop);
+    else ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+  loop();
+}
+
+/* =====================================================================
+   SESSION PERSISTENCE
+   ===================================================================== */
+const SESSION_KEY = 'cs214-session';
+
+function saveSession(){
+  try {
+    const data = {
+      order: S.order,
+      pos: S.pos,
+      answers: S.answers,
+      flags: [...S.flags],
+      streak: S.streak,
+      bestStreak: S.bestStreak,
+      selectedTopics: [...S.selectedTopics],
+      shuffle: S.shuffle,
+      showTimer: S.showTimer,
+      startTime: S.startTime,
+      finished: S.finished
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+  } catch(e){}
+}
+
+function clearSession(){
+  try { localStorage.removeItem(SESSION_KEY); } catch(e){}
+}
+
+function loadSession(){
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.order) || data.order.length === 0) return null;
+    if (data.finished) return null;
+    return data;
+  } catch(e){ return null; }
+}
+
+function resumeSession(data){
+  S.order = data.order;
+  S.pos = data.pos || 0;
+  S.answers = data.answers || {};
+  S.flags = new Set(data.flags || []);
+  S.streak = data.streak || 0;
+  S.bestStreak = data.bestStreak || 0;
+  S.selectedTopics = new Set(data.selectedTopics || []);
+  S.shuffle = data.shuffle !== undefined ? data.shuffle : true;
+  S.showTimer = data.showTimer !== undefined ? data.showTimer : true;
+  S.startTime = data.startTime || Date.now();
+  S.finished = false;
+  S.answered = false;
+
+  $('timerChip').style.display = S.showTimer ? 'inline-flex' : 'none';
+  S.timerId = setInterval(tickTimer, 1000);
+
+  showScreen('screen-quiz');
+  renderQuestion();
+  toast('Session resumed');
+}
+
+/* =====================================================================
+   EVENT WIRING
+   ===================================================================== */
+$('startBtn').addEventListener('click', () => {
+  if (S.selectedTopics.size === 0) return;
+  clearSession();
+  startSession([...S.selectedTopics], S.shuffle);
+});
+
+$('resumeBtn').addEventListener('click', () => {
+  const data = loadSession();
+  if (data) resumeSession(data);
+  else toast('No saved session found');
+});
+
+$('themeBtn').addEventListener('click', toggleTheme);
+
+$('quitBtn').addEventListener('click', () => {
+  if (S.finished) { showScreen('screen-start'); return; }
+  if (confirm('Leave the quiz? Your progress is saved and you can resume later.')){
+    clearInterval(S.timerId);
+    saveSession();
+    showScreen('screen-start');
+    checkForResume();
+  }
+});
+
+$('nextBtn').addEventListener('click', nextQuestion);
+
+$('flagBtn').addEventListener('click', () => {
+  const qi = S.order[S.pos];
+  if (S.flags.has(qi)) S.flags.delete(qi);
+  else S.flags.add(qi);
+  $('flagBtn').classList.toggle('flagged', S.flags.has(qi));
+  renderDots();
+  saveSession();
+  toast(S.flags.has(qi) ? 'Flagged for review' : 'Flag removed');
+});
+
+$('retryBtn').addEventListener('click', () => {
+  clearSession();
+  showScreen('screen-start');
+  checkForResume();
+});
+
+$('practiceBtn').addEventListener('click', () => {
+  const missed = S.order.filter(qi => S.answers[qi] !== QUESTIONS[qi].c);
+  if (missed.length === 0){ toast('Nothing to practice!'); return; }
+  clearSession();
+  S.order = missed.slice();
+  // shuffle missed too
+  for (let i = S.order.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [S.order[i], S.order[j]] = [S.order[j], S.order[i]];
+  }
+  S.pos = 0;
+  S.answers = {};
+  S.flags = new Set();
+  S.streak = 0;
+  S.bestStreak = 0;
+  S.answered = false;
+  S.finished = false;
+  S.startTime = Date.now();
+  S.timerId = setInterval(tickTimer, 1000);
+  $('timerChip').style.display = S.showTimer ? 'inline-flex' : 'none';
+  $('timerVal').textContent = '0:00';
+  showScreen('screen-quiz');
+  renderQuestion();
+  toast('Practicing ' + missed.length + ' missed questions');
+});
+
+$('filterTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.filter-tab');
+  if (!tab) return;
+  S.filter = tab.dataset.filter;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t === tab));
+  renderReviewList();
+});
+
+/* =====================================================================
+   KEYBOARD SHORTCUTS
+   ===================================================================== */
+document.addEventListener('keydown', e => {
+  const onQuiz = document.querySelector('#screen-quiz').classList.contains('active');
+
+  if (onQuiz && !S.finished){
+    if (e.key >= '1' && e.key <= '4' && !S.answered){
+      const idx = parseInt(e.key) - 1;
+      const opts = document.querySelectorAll('#options .option');
+      if (opts[idx]) {
+        e.preventDefault();
+        opts[idx].click();
+      }
+    } else if (e.key === 'Enter'){
+      if (S.answered && !$('nextBtn').disabled){
+        e.preventDefault();
+        nextQuestion();
+      }
+    } else if (e.key === 'f' || e.key === 'F'){
+      if (document.activeElement.tagName !== 'INPUT'){
+        e.preventDefault();
+        $('flagBtn').click();
+      }
+    } else if (e.key === 'Escape'){
+      $('quitBtn').click();
+    }
+  }
+
+  if (e.key === 't' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT'){
+    toggleTheme();
+  }
+});
+
+/* =====================================================================
+   RESUME PROMPT
+   ===================================================================== */
+function checkForResume(){
+  const data = loadSession();
+  const btn = $('resumeBtn');
+  if (data){
+    btn.style.display = 'inline-flex';
+    btn.textContent = 'Resume · ' + (data.pos || 0) + '/' + data.order.length;
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+buildStartScreen();
+checkForResume();
+
+/* focus visible for keyboard users only */
+document.addEventListener('mousedown', () => document.body.classList.add('using-mouse'));
+document.addEventListener('keydown', () => document.body.classList.remove('using-mouse'));
+</script>
+</body>
+</html>
